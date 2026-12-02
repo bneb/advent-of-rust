@@ -1,0 +1,6 @@
+/target/
+.DS_Store
+**/*.rs.bk
+
+# Personal puzzle inputs
+src/bin/day*/input.txt

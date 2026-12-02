@@ -1,0 +1,82 @@
+#!/bin/sh
+# Create src/bin/dayNN/{main.rs,example.txt,input.txt} for one Advent of Code day.
+set -eu
+
+usage() {
+    printf 'usage: %s <day 1-25>\n' "${0##*/}" >&2
+    exit 2
+}
+
+[ "$#" -eq 1 ] || usage
+case $1 in
+    '' | *[!0-9]*) usage ;;
+esac
+
+# Strip leading zeros so 2, 02 and 0002 all mean day 2.
+day=${1#"${1%%[!0]*}"}
+case $day in
+    ? | ??) ;;
+    *) usage ;;
+esac
+[ "$day" -ge 1 ] && [ "$day" -le 25 ] || usage
+
+root=$(CDPATH= cd "$(dirname "$0")" && pwd)
+day_dir="$root/src/bin/day$(printf '%02d' "$day")"
+
+if [ -e "$day_dir" ]; then
+    printf 'error: %s already exists\n' "${day_dir#"$root"/}" >&2
+    exit 1
+fi
+
+mkdir -p "$day_dir"
+
+cat > "$day_dir/main.rs" <<'RUST'
+use std::env;
+
+const EXAMPLE: &str = include_str!("example.txt");
+const INPUT: &str = include_str!("input.txt");
+
+fn main() {
+    let use_example = env::args().any(|arg| arg == "--example" || arg == "-e");
+    let input = if use_example { EXAMPLE } else { INPUT };
+
+    println!("part 1: {}", part1(input));
+    println!("part 2: {}", part2(input));
+}
+
+fn part1(input: &str) -> u64 {
+    for line in input.lines() {
+        // TODO: parse `line`.
+        let _ = line;
+    }
+    0
+}
+
+fn part2(input: &str) -> u64 {
+    for line in input.lines() {
+        // TODO: parse `line`.
+        let _ = line;
+    }
+    0
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn part1_example() {
+        assert_eq!(part1(EXAMPLE), 0); // TODO: replace with the example answer.
+    }
+
+    #[test]
+    fn part2_example() {
+        assert_eq!(part2(EXAMPLE), 0); // TODO: replace with the example answer.
+    }
+}
+RUST
+
+: > "$day_dir/example.txt"
+: > "$day_dir/input.txt"
+
+printf 'created %s\n' "${day_dir#"$root"/}"
